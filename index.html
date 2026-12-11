@@ -1,51 +1,151 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
 <title>ER Nursing Dashboard</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef5fa;
+  padding: 15px;
+  color: #243447;
+}
+
+h1, h2 {
+  color: #1565c0;
+}
+
+header {
+  background: #1565c0;
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+header h1 {
+  color: white;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 12px 0;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-top: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #ddd;
+}
+
+.section {
+  display: none;
+}
+</style>
 </head>
 
-<body style="font-family:Arial; background:#eef5fa; padding:20px;">
+<body>
 
-<h1>🏥 Emergency Department</h1>
-<h2>Nursing Dashboard</h2>
-
-<h3>Welcome, Issa Othman</h3>
-<p>Head Nurse</p>
-
-<hr>
+<header>
+<h1>🏥 ER Nursing Dashboard</h1>
+<p>Issa Othman | Head Nurse</p>
+</header>
 
 <h2>Dashboard Modules</h2>
 
-<button onclick="showStaff()">
+<button onclick="show('staff')">
 👨‍⚕️ Nursing Staff
 </button>
 
-<div id="staff" style="display:none;">
-  <h2>Nursing Staff Overview</h2>
-  <p>Total Registered Nurses: 21</p>
-  <p>Male RNs: 12</p>
-  <p>Female RNs: 9</p>
+<button onclick="show('schedule')">
+📅 Staff Scheduling
+</button>
+
+<button onclick="show('kpi')">
+📊 Nursing KPIs
+</button>
+
+<button onclick="show('safety')">
+✅ Patient Safety
+</button>
+
+<button onclick="show('quality')">
+📋 Quality Improvement
+</button>
+
+<div id="staff" class="card section">
+<h2>Nursing Staff Overview</h2>
+<p>Total RNs: 21</p>
+<p>Male RNs: 12</p>
+<p>Female RNs: 9</p>
+<p>RN1: 7</p>
+<p>RN2: 6</p>
+<p>RN3: 8</p>
+</div>
+
+<div id="schedule" class="card section">
+<h2>Staff Scheduling</h2>
+<p>Monthly Nursing Duty Roster</p>
+<p>Morning Shift</p>
+<p>Evening Shift</p>
+<p>Night Shift</p>
+</div>
+
+<div id="kpi" class="card section">
+<h2>Nursing KPIs</h2>
+<ul>
+<li>Patient Waiting Time</li>
+<li>Medication Safety</li>
+<li>Documentation Compliance</li>
+<li>Patient Satisfaction</li>
+</ul>
+</div>
+
+<div id="safety" class="card section">
+<h2>Patient Safety</h2>
+<ul>
+<li>Fall Prevention</li>
+<li>Medication Errors</li>
+<li>Incident Reporting</li>
+<li>Infection Prevention</li>
+</ul>
+</div>
+
+<div id="quality" class="card section">
+<h2>Quality Improvement</h2>
+<ul>
+<li>Nursing Audits</li>
+<li>Staff Education</li>
+<li>Performance Improvement</li>
+<li>Quality Projects</li>
+</ul>
 </div>
 
 <script>
-function showStaff() {
-  document.getElementById("staff").style.display = "block";
+function show(id) {
+  document.querySelectorAll('.section')
+    .forEach(section => {
+      section.style.display = 'none';
+    });
+
+  document.getElementById(id)
+    .style.display = 'block';
 }
 </script>
 
-
-<button>📅 Staff Scheduling</button>
-<br><br>
-
-<button>📊 Nursing KPIs</button>
-<br><br>
-
-<button>✅ Patient Safety</button>
-<br><br>
-
-<button>📋 Quality Improvement</button>
-
 </body>
 </html>
-
