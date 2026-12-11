@@ -17,8 +17,23 @@
 
 <h2>Dashboard Modules</h2>
 
-<button>👨‍⚕️ Nursing Staff</button>
-<br><br>
+<button onclick="showStaff()">
+👨‍⚕️ Nursing Staff
+</button>
+
+<div id="staff" style="display:none;">
+  <h2>Nursing Staff Overview</h2>
+  <p>Total Registered Nurses: 21</p>
+  <p>Male RNs: 12</p>
+  <p>Female RNs: 9</p>
+</div>
+
+<script>
+function showStaff() {
+  document.getElementById("staff").style.display = "block";
+}
+</script>
+
 
 <button>📅 Staff Scheduling</button>
 <br><br>
