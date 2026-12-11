@@ -1,19 +1,12 @@
-# Emergency Department Nursing Management
+# ER Nursing Management
 
-## Project Manager
-Issa Othman
-Head Nurse
+Project Manager: Issa Othman
+Position: Head Nurse
 
-## Project Objectives
-1. Improve emergency nursing quality.
-2. Monitor nursing performance indicators.
-3. Develop nursing staff scheduling.
-4. Improve patient safety.
-5. Monitor emergency department activities.
-
-## Project Modules
-- Nursing Dashboard
-- Staff Scheduling
-- Nursing KPIs
-- Quality Improvement
-- Nursing Education
+## Objectives
+1. Nursing Staff Management
+2. ER Dashboard
+3. Nursing KPI Monitoring
+4. Staff Scheduling
+5. Quality Improvement
+6. Patient Safety
