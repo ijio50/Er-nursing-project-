@@ -4,159 +4,558 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ER Nursing Schedule</title>
+
 <style>
-body{font-family:Arial,sans-serif;background:#f1f5f9;margin:20px;color:#172554}
-h1{color:#075985}
-.panel{background:white;padding:16px;border-radius:12px;margin-bottom:15px}
-button,input,select{padding:8px;margin:4px;border-radius:5px}
-button{background:#0369a1;color:white;border:0;cursor:pointer}
-table{border-collapse:collapse;background:white;font-size:12px}
-th,td{border:1px solid #cbd5e1;padding:5px;text-align:center}
-th{background:#075985;color:white}
-td select{width:65px;margin:0}
-.A1{background:#bae6fd}
-.B{background:#bbf7d0}
-.C{background:#fde68a}
-.D{background:#ddd6fe}
-.N{background:#fecaca}
-.OFF{background:#e2e8f0}
-.scroll{overflow-x:auto}
-.alert{color:#b91c1c;font-weight:bold}
-.ok{color:#15803d}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  margin: 12px;
+  color: #172554;
+}
+
+h1 {
+  color: #075985;
+  font-size: 26px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+.panel {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+button, input, select {
+  padding: 8px;
+  margin: 4px;
+  border-radius: 5px;
+}
+
+button {
+  background: #0369a1;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #075985;
+}
+
+table {
+  border-collapse: collapse;
+  background: white;
+  font-size: 12px;
+  width: max-content;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 5px;
+  text-align: center;
+}
+
+th {
+  background: #075985;
+  color: white;
+}
+
+td select {
+  width: 65px;
+  margin: 0;
+}
+
+.A1 { background: #bae6fd; }
+.B { background: #bbf7d0; }
+.C { background: #fde68a; }
+.D { background: #ddd6fe; }
+.N { background: #fecaca; }
+.OFF { background: #e2e8f0; }
+
+.scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.alert {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+.ok {
+  color: #15803d;
+  font-weight: bold;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legend span {
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+#summary ul {
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.note {
+  font-size: 12px;
+  color: #475569;
+}
 </style>
 </head>
+
 <body>
 
 <h1>🏥 ER Nursing Management</h1>
 <h2>Interactive Monthly Nursing Schedule</h2>
 
 <div class="panel">
-<label>Month:
-<input type="month" id="month">
-</label>
-<button onclick="exportCSV()">Export CSV</button>
-<button onclick="clearSchedule()">Clear Month</button>
-<p>Click any shift to change it. Changes save automatically in this browser.</p>
+
+  <label for="month">Month:</label>
+  <input type="month" id="month">
+
+  <br>
+
+  <button type="button" onclick="exportCSV()">
+    📥 Export CSV
+  </button>
+
+  <button type="button" onclick="clearSchedule()">
+    🗑️ Clear Month
+  </button>
+
+  <p>
+    Select a shift to change it.
+    Changes save automatically in this browser.
+  </p>
+
+</div>
+
+<div class="panel">
+
+  <h3>Shift Color Legend</h3>
+
+  <div class="legend">
+    <span class="A1">A1</span>
+    <span class="B">B</span>
+    <span class="C">C</span>
+    <span class="D">D</span>
+    <span class="N">N</span>
+    <span class="OFF">OFF</span>
+  </div>
+
 </div>
 
 <div class="panel scroll" id="schedule"></div>
+
 <div class="panel" id="summary"></div>
 
 <script>
-const staff=Array.from({length:21},(_,i)=>({
- name:"RN "+(i+1),
- level:i<7?"RN1":i<13?"RN2":"RN3",
- gender:i<9?"F":"M"
+
+// ===================================
+// STAFF DATABASE
+// ===================================
+
+// 21 registered nurses
+// 7 RN1, 6 RN2, 8 RN3
+// Placeholder names and gender allocation.
+// Replace only after confirming actual staff data.
+
+const staff = Array.from({length:21}, (_,i) => ({
+  name: "RN " + (i+1),
+  level: i < 7 ? "RN1" : i < 13 ? "RN2" : "RN3",
+  gender: i < 9 ? "F" : "M"
 }));
 
-const shifts=["OFF","A1","B","C","D","N"];
-const monthInput=document.getElementById("month");
-monthInput.value=new Date().toISOString().slice(0,7);
+// ===================================
+// SHIFT TYPES
+// ===================================
 
-let roster={};
+const shifts = ["OFF","A1","B","C","D","N"];
 
-function key(){
- return "ER_ROSTER_"+monthInput.value;
+const monthInput = document.getElementById("month");
+
+// Set current local month
+const today = new Date();
+
+monthInput.value =
+  today.getFullYear() + "-" +
+  String(today.getMonth()+1).padStart(2,"0");
+
+let roster = {};
+
+// ===================================
+// STORAGE
+// ===================================
+
+function key() {
+  return "ER_ROSTER_" + monthInput.value;
 }
 
-function load(){
- try{
-  roster=JSON.parse(localStorage.getItem(key())||"{}");
- }catch(e){roster={};}
- render();
-}
+function load() {
 
-function save(){
- try{localStorage.setItem(key(),JSON.stringify(roster));}
- catch(e){alert("Browser storage unavailable. Export your schedule.");}
- updateSummary();
-}
+  try {
+    roster = JSON.parse(
+      localStorage.getItem(key()) || "{}"
+    );
 
-function days(){
- const [y,m]=monthInput.value.split("-").map(Number);
- return new Date(y,m,0).getDate();
-}
+    if (!roster || typeof roster !== "object") {
+      roster = {};
+    }
 
-function render(){
- const n=days();
- let html="<table><thead><tr><th>Nurse</th><th>Level</th>";
- for(let d=1;d<=n;d++)html+="<th>"+d+"</th>";
- html+="<th>Work Days</th><th>Night</th></tr></thead><tbody>";
-
- staff.forEach((person,i)=>{
-  html+="<tr><td>"+person.name+"</td><td>"+person.level+"</td>";
-  let work=0,night=0;
-
-  for(let d=1;d<=n;d++){
-   const id=i+"_"+d;
-   const value=roster[id]||"OFF";
-   if(value!=="OFF")work++;
-   if(value==="N")night++;
-
-   html+='<td><select class="'+value+'" data-id="'+id+'" onchange="changeShift(this)">';
-   shifts.forEach(s=>{
-    html+='<option value="'+s+'"'+(s===value?" selected":"")+">"+s+"</option>";
-   });
-   html+="</select></td>";
+  } catch(e) {
+    roster = {};
   }
-  html+="<td>"+work+"</td><td>"+night+"</td></tr>";
- });
 
- html+="</tbody></table>";
- document.getElementById("schedule").innerHTML=html;
- updateSummary();
+  render();
 }
 
-function changeShift(el){
- roster[el.dataset.id]=el.value;
- save();
- render();
+function save() {
+
+  try {
+    localStorage.setItem(
+      key(),
+      JSON.stringify(roster)
+    );
+  } catch(e) {
+    alert("Unable to save. Please export your schedule.");
+  }
+
+  updateSummary();
 }
 
-function updateSummary(){
- let warnings=[];
- let valid=0;
+// ===================================
+// DAYS IN MONTH
+// ===================================
 
- for(let d=1;d<=days();d++){
-  const count={A1:0,B:0,C:0,D:0,N:0};
-  staff.forEach((_,i)=>{
-   const s=roster[i+"_"+d]||"OFF";
-   if(count[s]!==undefined)count[s]++;
+function days() {
+
+  const parts = monthInput.value.split("-").map(Number);
+
+  const y = parts[0];
+  const m = parts[1];
+
+  if (!y || !m || m < 1 || m > 12) {
+    return 0;
+  }
+
+  return new Date(y,m,0).getDate();
+}
+
+// ===================================
+// BUILD SCHEDULE TABLE
+// ===================================
+
+function render() {
+
+  const n = days();
+
+  if (!n) {
+    document.getElementById("schedule").textContent =
+      "Please select a valid month.";
+    document.getElementById("summary").textContent = "";
+    return;
+  }
+
+  let html = "<table>";
+
+  html += "<thead><tr>";
+  html += "<th>Nurse</th>";
+  html += "<th>Level</th>";
+
+  for (let d=1; d<=n; d++) {
+    html += "<th>" + d + "</th>";
+  }
+
+  html += "<th>Work Days</th>";
+  html += "<th>Night</th>";
+  html += "</tr></thead><tbody>";
+
+  staff.forEach((person,i) => {
+
+    html += "<tr>";
+
+    html += "<td>" + person.name + "</td>";
+    html += "<td>" + person.level + "</td>";
+
+    let work = 0;
+    let night = 0;
+
+    for (let d=1; d<=n; d++) {
+
+      const id = i + "_" + d;
+      const stored = roster[id];
+      const value = shifts.includes(stored) ? stored : "OFF";
+
+      if (value !== "OFF") {
+        work++;
+      }
+
+      if (value === "N") {
+        night++;
+      }
+
+      html += '<td>';
+
+      html += '<select class="' + value +
+              '" data-id="' + id +
+              '" onchange="changeShift(this)">';
+
+      shifts.forEach(s => {
+
+        html += '<option value="' + s + '"';
+
+        if (s === value) {
+          html += ' selected';
+        }
+
+        html += '>' + s + '</option>';
+
+      });
+
+      html += '</select>';
+      html += '</td>';
+
+    }
+
+    html += "<td>" + work + "</td>";
+    html += "<td>" + night + "</td>";
+
+    html += "</tr>";
+
   });
 
-  const issues=[];
-  if(count.A1+count.D<6)issues.push("A1+D");
-  if(count.B+count.N<6)issues.push("B+N");
-  if(count.N+count.C<3)issues.push("N+C");
+  html += "</tbody></table>";
 
-  if(issues.length)
-   warnings.push("Day "+d+": "+issues.join(", "));
-  else valid++;
- }
+  document.getElementById("schedule").innerHTML = html;
 
- let html="<h3>📊 Staffing Validation</h3>";
- html+="<p>Days meeting all configured coverage rules: "+valid+"/"+days()+"</p>";
-
- if(warnings.length){
-  html+='<p class="alert">⚠ Coverage alerts:</p><ul>';
-  warnings.forEach(w=>html+="<li>"+w+"</li>");
-  html+="</ul>";
- }else{
-  html+='<p class="ok">✅ All daily coverage thresholds met.</p>';
- }
-
- html+="<p><small>Coverage rules: A1+D ≥ 6, B+N ≥ 6, N+C ≥ 3. These are preliminary rules, not a complete safe-staffing assessment.</small></p>";
- document.getElementById("summary").innerHTML=html;
+  updateSummary();
 }
 
-function clearSchedule(){
- if(confirm("Clear all shifts for this month?")){
-  roster={};
+// ===================================
+// CHANGE SHIFT
+// ===================================
+
+function changeShift(el) {
+
+  const id = el.dataset.id;
+  const value = el.value;
+
+  if (!shifts.includes(value)) {
+    return;
+  }
+
+  roster[id] = value;
+
   save();
   render();
- }
 }
 
-function exportCSV(){
- let rows=[["Nurse","Level","Gender"]];
- for(let d=1;d<=days();d++)rows[0].push("
+// ===================================
+// STAFFING VALIDATION
+// ===================================
+
+function updateSummary() {
+
+  let warnings = [];
+  let valid = 0;
+
+  const totalDays = days();
+
+  for (let d=1; d<=totalDays; d++) {
+
+    const count = {
+      A1:0,
+      B:0,
+      C:0,
+      D:0,
+      N:0
+    };
+
+    staff.forEach((person,i) => {
+
+      const s = roster[i + "_" + d] || "OFF";
+
+      if (Object.prototype.hasOwnProperty.call(count,s)) {
+        count[s]++;
+      }
+
+    });
+
+    const issues = [];
+
+    if (count.A1 + count.D < 6) {
+      issues.push("A1 + D");
+    }
+
+    if (count.B + count.N < 6) {
+      issues.push("B + N");
+    }
+
+    if (count.N + count.C < 3) {
+      issues.push("N + C");
+    }
+
+    if (issues.length > 0) {
+
+      warnings.push(
+        "Day " + d + ": " + issues.join(", ")
+      );
+
+    } else {
+
+      valid++;
+
+    }
+
+  }
+
+  let html = "<h3>📊 Staffing Validation</h3>";
+
+  html += "<p>Days meeting all coverage rules: ";
+  html += "<strong>" + valid + "/" + totalDays + "</strong>";
+  html += "</p>";
+
+  if (warnings.length > 0) {
+
+    html += '<p class="alert">⚠ Coverage Alerts</p>';
+    html += "<ul>";
+
+    warnings.forEach(w => {
+      html += "<li>" + w + "</li>";
+    });
+
+    html += "</ul>";
+
+  } else {
+
+    html += '<p class="ok">';
+    html += "✅ All daily coverage thresholds met.";
+    html += "</p>";
+
+  }
+
+  html += '<p class="note">';
+  html += "Preliminary coverage rules: ";
+  html += "A1+D ≥ 6, B+N ≥ 6, N+C ≥ 3.";
+  html += " These checks do not replace safe-staffing, ";
+  html += "skill-mix, rest-period or shift-overlap validation.";
+  html += "</p>";
+
+  document.getElementById("summary").innerHTML = html;
+}
+
+// ===================================
+// CLEAR SCHEDULE
+// ===================================
+
+function clearSchedule() {
+
+  const answer = confirm(
+    "Clear all shifts for this month?"
+  );
+
+  if (answer) {
+
+    roster = {};
+
+    save();
+    render();
+
+  }
+}
+
+// ===================================
+// EXPORT TO EXCEL CSV
+// ===================================
+
+function exportCSV() {
+
+  let rows = [
+    ["Nurse","Level","Gender"]
+  ];
+
+  for (let d=1; d<=days(); d++) {
+    rows[0].push("Day " + d);
+  }
+
+  staff.forEach((person,i) => {
+
+    let row = [
+      person.name,
+      person.level,
+      person.gender
+    ];
+
+    for (let d=1; d<=days(); d++) {
+
+      const s = roster[i + "_" + d] || "OFF";
+
+      row.push(shifts.includes(s) ? s : "OFF");
+
+    }
+
+    rows.push(row);
+
+  });
+
+  const csv = rows.map(row =>
+    row.map(value =>
+      '"' + String(value).replace(/"/g,'""') + '"'
+    ).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    {type:"text/csv;charset=utf-8;"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+
+  a.download =
+    "ER_Nursing_Schedule_" +
+    monthInput.value +
+    ".csv";
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+// ===================================
+// MONTH CHANGE
+// ===================================
+
+monthInput.addEventListener("change",load);
+
+// ===================================
+// START APPLICATION
+// ===================================
+
+load();
+
+</script>
+
+</body>
+</html>
